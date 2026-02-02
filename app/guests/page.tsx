@@ -9,13 +9,33 @@ const greatVibes = Great_Vibes({
   subsets: ['latin'],
 })
 
-// Guest data mapping - token to guest names
-const guestData: Record<string, { names: string[]; greeting?: string }> = {
-  'family001': { names: ['Иван Петров', 'Мария Петрова'], greeting: 'Скъпи' },
-  'family002': { names: ['Георги Димитров', 'Елена Димитрова', 'Петър Димитров'], greeting: 'Скъпи' },
-  'friend001': { names: ['Александър Иванов'], greeting: 'Скъпи' },
-  'friend002': { names: ['Стефан Николов', 'Ана Николова'], greeting: 'Скъпи' },
-  // Add more guests here...
+// Guest info type from Supabase
+interface GuestInfo {
+  names: string[]
+  greeting: string
+}
+
+// Fetch guest data from Supabase via API
+async function fetchGuestByToken(token: string): Promise<GuestInfo | null> {
+  try {
+    const response = await fetch(`/api/guests/verify-token?token=${encodeURIComponent(token)}`)
+    if (!response.ok) {
+      return null
+    }
+    const data = await response.json()
+    if (data.guest) {
+      // Combine first_name and last_name into names array
+      const names = [`${data.guest.first_name} ${data.guest.last_name}`]
+      return {
+        names,
+        greeting: data.guest.greeting || 'Скъпи'
+      }
+    }
+    return null
+  } catch (error) {
+    console.error('Error fetching guest:', error)
+    return null
+  }
 }
 
 function GuestsPageContent() {
@@ -23,7 +43,8 @@ function GuestsPageContent() {
   const [daysToGo, setDaysToGo] = useState(0)
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [isLoaded, setIsLoaded] = useState(false)
-  const [guestInfo, setGuestInfo] = useState<{ names: string[]; greeting?: string } | null>(null)
+  const [guestInfo, setGuestInfo] = useState<GuestInfo | null>(null)
+  const [isLoadingGuest, setIsLoadingGuest] = useState(true)
 
   useEffect(() => {
     const weddingDate = new Date('2026-06-26T16:00:00')
@@ -46,10 +67,15 @@ function GuestsPageContent() {
     updateCountdown()
     const interval = setInterval(updateCountdown, 1000)
 
-    // Get guest info from token
+    // Fetch guest info from Supabase
     const token = searchParams.get('token')
-    if (token && guestData[token]) {
-      setGuestInfo(guestData[token])
+    if (token) {
+      fetchGuestByToken(token).then((info) => {
+        setGuestInfo(info)
+        setIsLoadingGuest(false)
+      })
+    } else {
+      setIsLoadingGuest(false)
     }
 
     // Trigger animations after mount
@@ -180,14 +206,14 @@ function GuestsPageContent() {
       </section>
 
       {/* Personalized Guest Welcome Section */}
-      {guestInfo && (
+      {!isLoadingGuest && guestInfo && (
         <section className="py-16 px-4" style={{ backgroundColor: '#f5efe6' }}>
           <div className="container mx-auto max-w-4xl text-center">
             <p
               className="text-2xl mb-4"
               style={{ fontFamily: 'cursive', color: '#8b4513' }}
             >
-              {guestInfo.greeting || 'Скъпи'}
+              {guestInfo.greeting}
             </p>
             <h2
               className="text-3xl md:text-4xl font-bold mb-6"

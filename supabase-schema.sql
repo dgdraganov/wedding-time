@@ -10,12 +10,13 @@ CREATE TABLE guests (
   email TEXT UNIQUE NOT NULL,
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL,
-  invitation_token TEXT UNIQUE,
+  invitation_token UUID UNIQUE DEFAULT gen_random_uuid(),
   invitation_sent_at TIMESTAMP WITH TIME ZONE,
   rsvp_status rsvp_status_enum DEFAULT 'pending',
   rsvp_submitted_at TIMESTAMP WITH TIME ZONE,
   dietary_restrictions TEXT,
   phone_number TEXT,
+  greeting TEXT DEFAULT 'Скъпи',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -135,9 +136,10 @@ CREATE POLICY "Anyone can insert photos"
   TO anon
   WITH CHECK (true);
 
--- Create storage bucket for wedding photos
+-- Create storage bucket for wedding photos (skip if exists)
 INSERT INTO storage.buckets (id, name, public)
-VALUES ('wedding-photos', 'wedding-photos', true);
+VALUES ('wedding-photos', 'wedding-photos', true)
+ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for wedding-photos bucket
 CREATE POLICY "Anyone can view photos"
