@@ -2,6 +2,12 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { Great_Vibes } from 'next/font/google'
+
+const greatVibes = Great_Vibes({
+  weight: '400',
+  subsets: ['latin'],
+})
 
 // Guest data mapping - token to guest names
 const guestData: Record<string, { names: string[]; greeting?: string }> = {
@@ -55,7 +61,23 @@ function GuestsPageContent() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#f5efe6', fontFamily: 'Georgia, serif' }}>
       {/* Hero Section */}
-      <section className="relative min-h-screen" style={{ backgroundColor: '#d4c8b8' }}>
+      <section className="relative min-h-screen">
+        {/* Background image with blur */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: 'url("/dasij34343kaosdj1pojr3e.jpg")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'top',
+            backgroundRepeat: 'no-repeat',
+            filter: 'blur(3px)',
+          }}
+        />
+        {/* Overlay to darken slightly */}
+        <div
+          className="absolute inset-0"
+          style={{ backgroundColor: 'rgba(212, 200, 184, 0.3)' }}
+        />
         {/* Top decorative border */}
         <div
           className="absolute top-0 left-0 right-0 h-16"
@@ -65,7 +87,7 @@ function GuestsPageContent() {
           }}
         />
 
-        <div className="container mx-auto px-4 pt-20 pb-12 text-center">
+        <div className="container mx-auto px-4 pt-20 pb-12 text-center relative z-10">
           {/* Days Counter */}
           <div
             className="mb-4 transition-all duration-700 ease-out"
@@ -101,17 +123,16 @@ function GuestsPageContent() {
 
           {/* Names */}
           <h1
-            className="text-6xl md:text-8xl lg:text-8xl font-bold mb-12 transition-all duration-1000 ease-out"
+            className={`text-6xl md:text-8xl lg:text-8xl mb-12 transition-all duration-1000 ease-out ${greatVibes.className}`}
             style={{
               color: '#b22222',
-              fontFamily: 'Georgia, serif',
               textShadow: '2px 2px 4px rgba(0,0,0,0.1)',
               opacity: isLoaded ? 1 : 0,
               transform: isLoaded ? 'translateY(0) scale(1)' : 'translateY(30px) scale(0.95)',
               transitionDelay: '300ms',
             }}
           >
-            ДИМИТЪР & ХРИСТА.
+            Христа & Димитър
           </h1>
 
           {/* Buttons */}
